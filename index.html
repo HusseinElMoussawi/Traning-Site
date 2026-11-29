@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LA PUISSANCE — Suivi de combat</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#c9262c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&family=Archivo:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Archivo+Narrow:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -18,6 +20,8 @@
 ============================================================ */
 const SUPABASE_URL  = "https://fqmfrsagkewagoukwsdl.supabase.co";
 const SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZxbWZyc2Fna2V3YWdvdWt3c2RsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODczNzk0ODAsImV4cCI6MjEwMjk1NTQ4MH0.VTgLc0OOy69I69XGx3q0dBgs0OwVaiRpIqll5DFodXw";
+/* Web Push: paste your VAPID PUBLIC key here once generated (Partie B). Leave empty to disable push. */
+const VAPID_PUBLIC = "BCcQ-nCollQSj3fgIWWZrGa-i40r6MZiWcWXn9uH5zrrkfn8l3wzv0mblgfd--SlU-gQXJ6prNkNSXTbHpHkXr8";
 </script>
 <style>
 :root{
@@ -548,7 +552,23 @@ body.rtl .spar-toggle input:checked+.spar-box::after{transform:translateX(-20px)
 .notif-kind{font-size:18px}
 .notif-row b{font-size:14px;display:block}
 .notif-time{font-size:11px;color:var(--smoke)}
-#notifBadge{background:var(--blood);color:#fff;border-radius:999px;font-size:10px;min-width:16px;height:16px;display:inline-grid;place-items:center;padding:0 4px;margin-inline-start:4px}
+/* header notification bell */
+.bell-wrap{position:relative}
+.bell-btn{background:var(--panel-2);border:1px solid var(--line);width:34px;height:34px;border-radius:999px;font-size:15px;cursor:pointer;position:relative;display:grid;place-items:center}
+.bell-btn:hover{border-color:var(--blood)}
+#notifBadge{position:absolute;top:-4px;right:-4px;background:var(--blood);color:#fff;border-radius:999px;font-size:9px;min-width:16px;height:16px;display:inline-grid;place-items:center;padding:0 4px;border:2px solid var(--panel)}
+.bell-panel{position:absolute;top:44px;right:0;width:300px;max-height:400px;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.18);z-index:60;padding:8px}
+body.rtl .bell-panel{right:auto;left:0}
+.bell-head{font-family:'Oswald';font-weight:600;text-transform:uppercase;letter-spacing:.04em;font-size:13px;padding:8px 10px;color:var(--chalk)}
+.bell-row{display:flex;align-items:flex-start;gap:10px;padding:10px;border-radius:8px}
+.bell-row.unread{background:var(--panel-2)}
+.bell-kind{font-size:15px;flex-shrink:0}
+.bell-row b{font-size:13px;display:block;color:var(--chalk);font-weight:500}
+.bell-time{font-size:11px;color:var(--smoke)}
+.bell-empty{padding:16px 10px;color:var(--smoke);font-size:13px;text-align:center}
+.bell-push{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;margin-bottom:6px;background:var(--panel-2);border-radius:8px;font-size:12px;color:var(--chalk)}
+.bell-push.ios{display:block;color:var(--smoke);line-height:1.4}
+.bell-push .mini{white-space:nowrap}
 
 /* ---------- Instagram-style gallery ---------- */
 .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:14px;border-radius:8px;overflow:hidden}
@@ -779,9 +799,12 @@ body.rtl input[type="date"],body.rtl input[type="number"]{text-align:right;direc
     </div>
     <div class="who">
       <button class="theme-toggle" id="themeToggle" aria-label="Theme" title="Theme">◐</button>
+      <div class="bell-wrap">
+        <button class="bell-btn" id="bellBtn" aria-label="Notifications" title="Notifications">🔔<span id="notifBadge" style="display:none"></span></button>
+        <div class="bell-panel" id="bellPanel" style="display:none"></div>
+      </div>
       <select class="lang-select" id="langHeader" aria-label="Language"></select>
       <div class="session-badge" id="sessionBadge"></div>
-      <span id="notifBadge" style="display:none"></span>
       <button class="logout" id="logout" data-i18n="logout">Log out</button>
     </div>
   </div>
@@ -1054,7 +1077,7 @@ const I18N = {
     my_sessions:"My sessions", video_link:"Video link", video_ph:"Paste a video URL",
     rate_session:"Rate this session", fatigue:"Fatigue", efficiency:"Efficiency", new_skill:"Learned a skill", satisfaction:"Satisfaction", gratitude:"Gratitude",
     session_time:"Time", likes:"Likes", comments:"Comments", add_comment:"Add a comment…", rate_profile:"Rate this profile",
-    notifications:"Notifications", no_notifs:"No notifications yet.", announcement:"Announcement", send_announcement:"Send to the camp",
+    notifications:"Notifications", no_notifs:"No notifications yet.", push_label:"Phone alerts", push_enable:"Enable", push_on:"Enabled ✓", push_denied:"Blocked", push_ios:"On iPhone: add this site to your Home Screen first (Share → Add to Home Screen), then enable alerts.", announcement:"Announcement", send_announcement:"Send to the camp",
     announcement_ph:"Write an announcement…", viewer_mode:"Viewer mode", back:"← Back", like:"Like", liked:"Liked",
     watch_video:"Watch video", avg_rating:"Avg rating", your_rating:"Your rating", gallery_title:"Gallery", gallery_global:"Camp gallery", see_more:"More", see_all:"See all", see_less:"See less", bio_ph:"Write a short bio…", change_photo:"Change", gallery_empty:"No media yet — add photos or videos to your sessions.",
     weekly_goal:"Weekly goal", weekly_goal_sub:"Sessions this week", set_weekly:"Set weekly goal",
@@ -1148,7 +1171,7 @@ const I18N = {
     my_sessions:"Mes séances", video_link:"Lien vidéo", video_ph:"Colle une URL vidéo",
     rate_session:"Évalue ta séance", fatigue:"Fatigue", efficiency:"Efficacité", new_skill:"Nouvelle technique", satisfaction:"Satisfaction", gratitude:"Gratitude",
     session_time:"Heure", likes:"J'aime", comments:"Commentaires", add_comment:"Ajoute un commentaire…", rate_profile:"Note ce profil",
-    notifications:"Notifications", no_notifs:"Aucune notification.", announcement:"Annonce", send_announcement:"Envoyer au camp",
+    notifications:"Notifications", no_notifs:"Aucune notification.", push_label:"Alertes téléphone", push_enable:"Activer", push_on:"Activé ✓", push_denied:"Bloqué", push_ios:"Sur iPhone : ajoute d’abord le site à l’écran d’accueil (Partager → Sur l’écran d’accueil), puis active les alertes.", announcement:"Annonce", send_announcement:"Envoyer au camp",
     announcement_ph:"Écris une annonce…", viewer_mode:"Mode lecture", back:"← Retour", like:"J'aime", liked:"Aimé",
     watch_video:"Voir la vidéo", avg_rating:"Note moyenne", your_rating:"Ta note", gallery_title:"Galerie", gallery_global:"Galerie du camp", see_more:"Plus", see_all:"Voir tout", see_less:"Voir moins", bio_ph:"Écris une courte bio…", change_photo:"Changer", gallery_empty:"Aucun média — ajoute des photos ou vidéos à tes séances.",
     weekly_goal:"Objectif hebdo", weekly_goal_sub:"Séances cette semaine", set_weekly:"Définir l'objectif hebdo",
@@ -1242,7 +1265,7 @@ const I18N = {
     my_sessions:"حصصي", video_link:"رابط فيديو", video_ph:"الصق رابط فيديو",
     rate_session:"قيّم حصتك", fatigue:"الإرهاق", efficiency:"الكفاءة", new_skill:"مهارة جديدة", satisfaction:"الرضا", gratitude:"الامتنان",
     session_time:"الوقت", likes:"إعجابات", comments:"تعليقات", add_comment:"أضف تعليقًا…", rate_profile:"قيّم هذا الملف",
-    notifications:"الإشعارات", no_notifs:"لا إشعارات بعد.", announcement:"إعلان", send_announcement:"إرسال للنادي",
+    notifications:"الإشعارات", no_notifs:"لا إشعارات بعد.", push_label:"تنبيهات الهاتف", push_enable:"تفعيل", push_on:"مفعّل ✓", push_denied:"محظور", push_ios:"على iPhone: أضف الموقع إلى الشاشة الرئيسية أولاً، ثم فعّل التنبيهات.", announcement:"إعلان", send_announcement:"إرسال للنادي",
     announcement_ph:"اكتب إعلانًا…", viewer_mode:"وضع القراءة", back:"← رجوع", like:"إعجاب", liked:"أعجبني",
     watch_video:"شاهد الفيديو", avg_rating:"متوسط التقييم", your_rating:"تقييمك", gallery_title:"المعرض", gallery_global:"معرض النادي", see_more:"المزيد", see_all:"عرض الكل", see_less:"عرض أقل", bio_ph:"اكتب نبذة قصيرة…", change_photo:"تغيير", gallery_empty:"لا وسائط بعد — أضف صورًا أو فيديوهات لحصصك.",
     weekly_goal:"الهدف الأسبوعي", weekly_goal_sub:"حصص هذا الأسبوع", set_weekly:"تحديد الهدف الأسبوعي",
@@ -1336,7 +1359,7 @@ const I18N = {
     my_sessions:"Meine Einheiten", video_link:"Video-Link", video_ph:"Video-URL einfügen",
     rate_session:"Bewerte deine Einheit", fatigue:"Ermüdung", efficiency:"Effizienz", new_skill:"Neue Technik", satisfaction:"Zufriedenheit", gratitude:"Dankbarkeit",
     session_time:"Zeit", likes:"Likes", comments:"Kommentare", add_comment:"Kommentar hinzufügen…", rate_profile:"Profil bewerten",
-    notifications:"Benachrichtigungen", no_notifs:"Noch keine Benachrichtigungen.", announcement:"Ankündigung", send_announcement:"An das Camp senden",
+    notifications:"Benachrichtigungen", no_notifs:"Noch keine Benachrichtigungen.", push_label:"Handy-Alarme", push_enable:"Aktivieren", push_on:"Aktiv ✓", push_denied:"Blockiert", push_ios:"Auf dem iPhone: Füge die Seite zuerst zum Home-Bildschirm hinzu (Teilen → Zum Home-Bildschirm), dann aktiviere Alarme.", announcement:"Ankündigung", send_announcement:"An das Camp senden",
     announcement_ph:"Ankündigung schreiben…", viewer_mode:"Ansichtsmodus", back:"← Zurück", like:"Like", liked:"Geliked",
     watch_video:"Video ansehen", avg_rating:"Ø Bewertung", your_rating:"Deine Bewertung", gallery_title:"Galerie", gallery_global:"Camp-Galerie", see_more:"Mehr", see_all:"Alle ansehen", see_less:"Weniger", bio_ph:"Kurze Bio schreiben…", change_photo:"Ändern", gallery_empty:"Noch keine Medien — füge Fotos oder Videos hinzu.",
     weekly_goal:"Wochenziel", weekly_goal_sub:"Einheiten diese Woche", set_weekly:"Wochenziel festlegen",
@@ -1723,6 +1746,65 @@ async function pushNotif(recipient, kind, body){
     if(data) notifs.unshift(data);
   }catch(e){}
 }
+
+/* ===================== WEB PUSH (real device notifications) ===================== */
+let swReg = null;
+function pushSupported(){ return ("serviceWorker" in navigator) && ("PushManager" in window) && !!VAPID_PUBLIC; }
+function urlBase64ToUint8Array(base64String){
+  const padding = "=".repeat((4 - base64String.length % 4) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const raw = atob(base64);
+  const out = new Uint8Array(raw.length);
+  for (let i=0;i<raw.length;i++) out[i]=raw.charCodeAt(i);
+  return out;
+}
+async function initServiceWorker(){
+  if(!("serviceWorker" in navigator)) return;
+  try{ swReg = await navigator.serviceWorker.register("sw.js"); }catch(e){ swReg=null; }
+}
+// is this device already subscribed?
+async function isPushEnabled(){
+  if(!pushSupported() || !swReg) return false;
+  const sub = await swReg.pushManager.getSubscription();
+  return !!sub;
+}
+// ask permission + subscribe + store in Supabase
+async function enablePush(){
+  if(!pushSupported()){ return {ok:false, reason:"unsupported"}; }
+  if(!swReg){ await initServiceWorker(); }
+  if(!swReg){ return {ok:false, reason:"nosw"}; }
+  const perm = await Notification.requestPermission();
+  if(perm!=="granted"){ return {ok:false, reason:"denied"}; }
+  let sub = await swReg.pushManager.getSubscription();
+  if(!sub){
+    sub = await swReg.pushManager.subscribe({
+      userVisibleOnly:true,
+      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC)
+    });
+  }
+  const j = sub.toJSON();
+  try{
+    await sb.from("push_subscriptions").upsert({
+      owner_slot: me,
+      endpoint: j.endpoint,
+      p256dh: j.keys.p256dh,
+      auth: j.keys.auth,
+      user_agent: navigator.userAgent
+    }, { onConflict:"endpoint" });
+  }catch(e){ return {ok:false, reason:"db"}; }
+  return {ok:true};
+}
+async function disablePush(){
+  if(!swReg) return;
+  const sub = await swReg.pushManager.getSubscription();
+  if(sub){
+    try{ await sb.from("push_subscriptions").delete().eq("endpoint", sub.toJSON().endpoint); }catch(e){}
+    await sub.unsubscribe();
+  }
+}
+// iOS needs the site added to the home screen before push works
+function isIOS(){ return /iphone|ipad|ipod/i.test(navigator.userAgent); }
+function isStandalone(){ return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone===true; }
 function myNotifs(){ return notifs.filter(n=>n.recipient_slot===me || n.recipient_slot==="*"); }
 function unreadCount(){ return myNotifs().filter(n=>!(n.read_by||[]).includes(me)).length; }
 async function markNotifsRead(){
@@ -1730,6 +1812,52 @@ async function markNotifsRead(){
   for(const n of mine){
     const rb=[...(n.read_by||[]),me];
     try{ await sb.from("notifications").update({read_by:rb}).eq("id",n.id); n.read_by=rb; }catch(e){}
+  }
+}
+// dropdown bell panel (for everyone, admin + athletes)
+async function renderBellPanel(){
+  const panel=document.getElementById("bellPanel");
+  if(!panel) return;
+  const list=myNotifs().slice(0,30);
+  // push-enable row at the top
+  let pushRow="";
+  if(VAPID_PUBLIC){
+    if(isIOS() && !isStandalone()){
+      pushRow=`<div class="bell-push ios">${t("push_ios")}</div>`;
+    }else if(pushSupported()){
+      const enabled=await isPushEnabled();
+      pushRow=`<div class="bell-push"><span>${t("push_label")}</span>
+        <button class="mini" id="pushToggle">${enabled?t("push_on"):t("push_enable")}</button></div>`;
+    }
+  }
+  panel.innerHTML=`<div class="bell-head">${t("notifications")}</div>
+    ${pushRow}
+    ${list.length?list.map(n=>`<div class="bell-row ${(n.read_by||[]).includes(me)?"":"unread"}">
+      <span class="bell-kind">${n.kind==="announce"?"📢":n.kind==="like"?"♥":n.kind==="comment"?"💬":"●"}</span>
+      <div><b>${esc(n.body)}</b><span class="bell-time">${fmtDate((n.created_at||"").slice(0,10))}</span></div>
+    </div>`).join(""):`<div class="bell-empty">${t("no_notifs")}</div>`}`;
+  const pt=document.getElementById("pushToggle");
+  if(pt) pt.onclick=async(e)=>{
+    e.stopPropagation();
+    pt.disabled=true; pt.textContent=t("saving");
+    const r=await enablePush();
+    pt.disabled=false;
+    if(r.ok){ pt.textContent=t("push_on"); }
+    else if(r.reason==="denied"){ pt.textContent=t("push_denied"); }
+    else { pt.textContent=t("push_enable"); }
+  };
+}
+async function toggleBell(){
+  const panel=document.getElementById("bellPanel");
+  if(!panel) return;
+  const open = panel.style.display==="none" || !panel.style.display;
+  if(open){
+    renderBellPanel();
+    panel.style.display="";
+    await markNotifsRead();
+    updateNotifBadge();
+  }else{
+    panel.style.display="none";
   }
 }
 
@@ -3474,6 +3602,12 @@ function on(id, ev, fn){ const el=$(id); if(el) el[ev]=fn; }
   // login wiring (Supabase Auth)
   on("gateSubmit","onclick",submitGate);
   on("logout","onclick",logout);
+  on("bellBtn","onclick",(e)=>{ e.stopPropagation(); toggleBell(); });
+  document.addEventListener("click",(e)=>{
+    const panel=document.getElementById("bellPanel");
+    const wrap=e.target.closest&&e.target.closest(".bell-wrap");
+    if(panel && !wrap && panel.style.display!=="none") panel.style.display="none";
+  });
   on("toSignup","onclick",()=>showGateMode("signup"));
   on("toLogin","onclick",()=>showGateMode("login"));
   on("suSubmit","onclick",doSignup);
@@ -3486,6 +3620,7 @@ function on(id, ev, fn){ const el=$(id); if(el) el[ev]=fn; }
   applyTheme();
   ["themeToggle","themeToggleGate"].forEach(id=>{ const b=$(id); if(b) b.onclick=toggleTheme; });
   renderRatingInputs();
+  initServiceWorker();
   // scroll-to-top button
   const stBtn=$("scrollTop");
   if(stBtn){
