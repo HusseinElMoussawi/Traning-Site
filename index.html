@@ -602,6 +602,8 @@ body.rtl .bell-panel{right:auto;left:0}
 .bell-empty{padding:16px 10px;color:var(--smoke);font-size:13px;text-align:center}
 .bell-push{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;margin-bottom:6px;background:var(--panel-2);border-radius:8px;font-size:12px;color:var(--chalk)}
 .bell-push.ios{display:block;color:var(--smoke);line-height:1.4}
+.bell-push-msg{font-size:11px;color:var(--smoke);line-height:1.4;padding:0 10px 8px}
+.bell-push-msg:empty{display:none}
 .bell-push .mini{white-space:nowrap}
 
 /* ---------- Instagram-style gallery ---------- */
@@ -1111,7 +1113,7 @@ const I18N = {
     my_sessions:"My sessions", video_link:"Video link", video_ph:"Paste a video URL",
     rate_session:"Rate this session", fatigue:"Fatigue", efficiency:"Efficiency", new_skill:"Learned a skill", satisfaction:"Satisfaction", gratitude:"Gratitude",
     session_time:"Time", likes:"Likes", comments:"Comments", add_comment:"Add a comment…", rate_profile:"Rate this profile",
-    notifications:"Notifications", no_notifs:"No notifications yet.", push_label:"Phone alerts", push_enable:"Enable", push_on:"Enabled ✓", push_denied:"Blocked", push_ios:"On iPhone: add this site to your Home Screen first (Share → Add to Home Screen), then enable alerts.", announcement:"Announcement", send_announcement:"Send to the camp",
+    notifications:"Notifications", no_notifs:"No notifications yet.", push_label:"Phone alerts", push_enable:"Enable", push_on:"Enabled ✓", push_denied:"Blocked", push_blocked_help:"Notifications are blocked. Open Chrome menu ⋮ → Settings → Site settings → Notifications → find this site → Allow. Then reload.", push_ios:"On iPhone: add this site to your Home Screen first (Share → Add to Home Screen), then enable alerts.", announcement:"Announcement", send_announcement:"Send to the camp",
     announcement_ph:"Write an announcement…", viewer_mode:"Viewer mode", back:"← Back", like:"Like", liked:"Liked",
     watch_video:"Watch video", avg_rating:"Avg rating", your_rating:"Your rating", gallery_title:"Gallery", gallery_global:"Camp gallery", see_more:"More", see_all:"See all", see_less:"See less", bio_ph:"Write a short bio…", change_photo:"Change", gallery_empty:"No media yet — add photos or videos to your sessions.",
     weekly_goal:"Weekly goal", weekly_goal_sub:"Sessions this week", set_weekly:"Set weekly goal",
@@ -1205,7 +1207,7 @@ const I18N = {
     my_sessions:"Mes séances", video_link:"Lien vidéo", video_ph:"Colle une URL vidéo",
     rate_session:"Évalue ta séance", fatigue:"Fatigue", efficiency:"Efficacité", new_skill:"Nouvelle technique", satisfaction:"Satisfaction", gratitude:"Gratitude",
     session_time:"Heure", likes:"J'aime", comments:"Commentaires", add_comment:"Ajoute un commentaire…", rate_profile:"Note ce profil",
-    notifications:"Notifications", no_notifs:"Aucune notification.", push_label:"Alertes téléphone", push_enable:"Activer", push_on:"Activé ✓", push_denied:"Bloqué", push_ios:"Sur iPhone : ajoute d’abord le site à l’écran d’accueil (Partager → Sur l’écran d’accueil), puis active les alertes.", announcement:"Annonce", send_announcement:"Envoyer au camp",
+    notifications:"Notifications", no_notifs:"Aucune notification.", push_label:"Alertes téléphone", push_enable:"Activer", push_on:"Activé ✓", push_denied:"Bloqué", push_blocked_help:"Les notifications sont bloquées. Chrome : menu ⋮ → Paramètres → Paramètres des sites → Notifications → ce site → Autoriser. Puis recharge.", push_ios:"Sur iPhone : ajoute d’abord le site à l’écran d’accueil (Partager → Sur l’écran d’accueil), puis active les alertes.", announcement:"Annonce", send_announcement:"Envoyer au camp",
     announcement_ph:"Écris une annonce…", viewer_mode:"Mode lecture", back:"← Retour", like:"J'aime", liked:"Aimé",
     watch_video:"Voir la vidéo", avg_rating:"Note moyenne", your_rating:"Ta note", gallery_title:"Galerie", gallery_global:"Galerie du camp", see_more:"Plus", see_all:"Voir tout", see_less:"Voir moins", bio_ph:"Écris une courte bio…", change_photo:"Changer", gallery_empty:"Aucun média — ajoute des photos ou vidéos à tes séances.",
     weekly_goal:"Objectif hebdo", weekly_goal_sub:"Séances cette semaine", set_weekly:"Définir l'objectif hebdo",
@@ -1299,7 +1301,7 @@ const I18N = {
     my_sessions:"حصصي", video_link:"رابط فيديو", video_ph:"الصق رابط فيديو",
     rate_session:"قيّم حصتك", fatigue:"الإرهاق", efficiency:"الكفاءة", new_skill:"مهارة جديدة", satisfaction:"الرضا", gratitude:"الامتنان",
     session_time:"الوقت", likes:"إعجابات", comments:"تعليقات", add_comment:"أضف تعليقًا…", rate_profile:"قيّم هذا الملف",
-    notifications:"الإشعارات", no_notifs:"لا إشعارات بعد.", push_label:"تنبيهات الهاتف", push_enable:"تفعيل", push_on:"مفعّل ✓", push_denied:"محظور", push_ios:"على iPhone: أضف الموقع إلى الشاشة الرئيسية أولاً، ثم فعّل التنبيهات.", announcement:"إعلان", send_announcement:"إرسال للنادي",
+    notifications:"الإشعارات", no_notifs:"لا إشعارات بعد.", push_label:"تنبيهات الهاتف", push_enable:"تفعيل", push_on:"مفعّل ✓", push_denied:"محظور", push_blocked_help:"الإشعارات محظورة. Chrome: ⋮ ← الإعدادات ← إعدادات المواقع ← الإشعارات ← هذا الموقع ← السماح، ثم أعد التحميل.", push_ios:"على iPhone: أضف الموقع إلى الشاشة الرئيسية أولاً، ثم فعّل التنبيهات.", announcement:"إعلان", send_announcement:"إرسال للنادي",
     announcement_ph:"اكتب إعلانًا…", viewer_mode:"وضع القراءة", back:"← رجوع", like:"إعجاب", liked:"أعجبني",
     watch_video:"شاهد الفيديو", avg_rating:"متوسط التقييم", your_rating:"تقييمك", gallery_title:"المعرض", gallery_global:"معرض النادي", see_more:"المزيد", see_all:"عرض الكل", see_less:"عرض أقل", bio_ph:"اكتب نبذة قصيرة…", change_photo:"تغيير", gallery_empty:"لا وسائط بعد — أضف صورًا أو فيديوهات لحصصك.",
     weekly_goal:"الهدف الأسبوعي", weekly_goal_sub:"حصص هذا الأسبوع", set_weekly:"تحديد الهدف الأسبوعي",
@@ -1393,7 +1395,7 @@ const I18N = {
     my_sessions:"Meine Einheiten", video_link:"Video-Link", video_ph:"Video-URL einfügen",
     rate_session:"Bewerte deine Einheit", fatigue:"Ermüdung", efficiency:"Effizienz", new_skill:"Neue Technik", satisfaction:"Zufriedenheit", gratitude:"Dankbarkeit",
     session_time:"Zeit", likes:"Likes", comments:"Kommentare", add_comment:"Kommentar hinzufügen…", rate_profile:"Profil bewerten",
-    notifications:"Benachrichtigungen", no_notifs:"Noch keine Benachrichtigungen.", push_label:"Handy-Alarme", push_enable:"Aktivieren", push_on:"Aktiv ✓", push_denied:"Blockiert", push_ios:"Auf dem iPhone: Füge die Seite zuerst zum Home-Bildschirm hinzu (Teilen → Zum Home-Bildschirm), dann aktiviere Alarme.", announcement:"Ankündigung", send_announcement:"An das Camp senden",
+    notifications:"Benachrichtigungen", no_notifs:"Noch keine Benachrichtigungen.", push_label:"Handy-Alarme", push_enable:"Aktivieren", push_on:"Aktiv ✓", push_denied:"Blockiert", push_blocked_help:"Benachrichtigungen sind blockiert. Chrome: ⋮ → Einstellungen → Website-Einstellungen → Benachrichtigungen → diese Seite → Zulassen. Dann neu laden.", push_ios:"Auf dem iPhone: Füge die Seite zuerst zum Home-Bildschirm hinzu (Teilen → Zum Home-Bildschirm), dann aktiviere Alarme.", announcement:"Ankündigung", send_announcement:"An das Camp senden",
     announcement_ph:"Ankündigung schreiben…", viewer_mode:"Ansichtsmodus", back:"← Zurück", like:"Like", liked:"Geliked",
     watch_video:"Video ansehen", avg_rating:"Ø Bewertung", your_rating:"Deine Bewertung", gallery_title:"Galerie", gallery_global:"Camp-Galerie", see_more:"Mehr", see_all:"Alle ansehen", see_less:"Weniger", bio_ph:"Kurze Bio schreiben…", change_photo:"Ändern", gallery_empty:"Noch keine Medien — füge Fotos oder Videos hinzu.",
     weekly_goal:"Wochenziel", weekly_goal_sub:"Einheiten diese Woche", set_weekly:"Wochenziel festlegen",
@@ -1804,29 +1806,36 @@ async function isPushEnabled(){
 }
 // ask permission + subscribe + store in Supabase
 async function enablePush(){
-  if(!pushSupported()){ return {ok:false, reason:"unsupported"}; }
-  if(!swReg){ await initServiceWorker(); }
-  if(!swReg){ return {ok:false, reason:"nosw"}; }
-  const perm = await Notification.requestPermission();
-  if(perm!=="granted"){ return {ok:false, reason:"denied"}; }
-  let sub = await swReg.pushManager.getSubscription();
-  if(!sub){
-    sub = await swReg.pushManager.subscribe({
-      userVisibleOnly:true,
-      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC)
-    });
-  }
-  const j = sub.toJSON();
   try{
-    await sb.from("push_subscriptions").upsert({
+    if(!("serviceWorker" in navigator)) return {ok:false, reason:"nosw-support"};
+    if(!("PushManager" in window)) return {ok:false, reason:"nopush-support"};
+    if(!VAPID_PUBLIC) return {ok:false, reason:"novapid"};
+    if(!swReg){ await initServiceWorker(); }
+    if(!swReg){ swReg = await navigator.serviceWorker.ready.catch(()=>null); }
+    if(!swReg){ return {ok:false, reason:"nosw"}; }
+    if(Notification.permission==="denied"){ return {ok:false, reason:"blocked"}; }
+    const perm = await Notification.requestPermission();
+    if(perm!=="granted"){ return {ok:false, reason:"denied"}; }
+    let sub = await swReg.pushManager.getSubscription();
+    if(!sub){
+      sub = await swReg.pushManager.subscribe({
+        userVisibleOnly:true,
+        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC)
+      });
+    }
+    const j = sub.toJSON();
+    const { error } = await sb.from("push_subscriptions").upsert({
       owner_slot: me,
       endpoint: j.endpoint,
       p256dh: j.keys.p256dh,
       auth: j.keys.auth,
       user_agent: navigator.userAgent
     }, { onConflict:"endpoint" });
-  }catch(e){ return {ok:false, reason:"db"}; }
-  return {ok:true};
+    if(error) return {ok:false, reason:"db", detail:error.message};
+    return {ok:true};
+  }catch(e){
+    return {ok:false, reason:"exception", detail:String(e&&e.message||e)};
+  }
 }
 async function disablePush(){
   if(!swReg) return;
@@ -1861,7 +1870,8 @@ async function renderBellPanel(){
     }else if(pushSupported()){
       const enabled=await isPushEnabled();
       pushRow=`<div class="bell-push"><span>${t("push_label")}</span>
-        <button class="mini" id="pushToggle">${enabled?t("push_on"):t("push_enable")}</button></div>`;
+        <button class="mini" id="pushToggle">${enabled?t("push_on"):t("push_enable")}</button></div>
+        <div class="bell-push-msg" id="pushMsg">${Notification.permission==="denied"?t("push_blocked_help"):""}</div>`;
     }
   }
   panel.innerHTML=`<div class="bell-head">${t("notifications")}</div>
@@ -1876,9 +1886,17 @@ async function renderBellPanel(){
     pt.disabled=true; pt.textContent=t("saving");
     const r=await enablePush();
     pt.disabled=false;
-    if(r.ok){ pt.textContent=t("push_on"); }
-    else if(r.reason==="denied"){ pt.textContent=t("push_denied"); }
-    else { pt.textContent=t("push_enable"); }
+    // show the real outcome so the user knows what happened
+    const msgEl=document.getElementById("pushMsg");
+    if(r.ok){ pt.textContent=t("push_on"); if(msgEl) msgEl.textContent=""; }
+    else if(r.reason==="blocked" || r.reason==="denied"){
+      pt.textContent=t("push_denied");
+      if(msgEl) msgEl.textContent=t("push_blocked_help");
+    }
+    else {
+      pt.textContent=t("push_enable");
+      if(msgEl) msgEl.textContent="⚠ "+(r.detail||r.reason||"error");
+    }
   };
 }
 async function toggleBell(){
