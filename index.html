@@ -564,6 +564,8 @@ body.rtl .spar-toggle input:checked+.spar-box::after{transform:translateX(-20px)
 .pv-top{display:flex;align-items:center;gap:18px;margin-bottom:18px}
 .pv-photo{width:96px;height:96px;border-radius:50%;overflow:hidden;border:3px solid var(--line);flex-shrink:0}
 .pv-photo img{width:100%;height:100%;object-fit:cover}
+.pv-photo.clickable{cursor:zoom-in;transition:transform .12s,box-shadow .12s}
+.pv-photo.clickable:hover{transform:scale(1.04);box-shadow:0 0 0 4px rgba(201,38,44,.18)}
 .pv-id h2{font-family:'Oswald';font-size:26px;font-weight:700}
 .pv-level{font-family:'Oswald';font-size:18px;font-weight:600}
 .pv-rate{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line-soft);border-radius:10px;padding:14px 16px;margin-bottom:18px}
@@ -2222,9 +2224,37 @@ function clearPhoto(){
   document.getElementById("photoDrop").style.display="";
   document.getElementById("photoLabel").textContent=t("add_photo");
 }
+/* ---------- overlay history stack (phone Back = one step back) ---------- */
+// Each open overlay pushes a history entry and registers how to close itself.
+// The phone/browser Back button (popstate) and in-app "back" buttons both
+// call closeOverlay(), which pops exactly one layer instead of exiting the app.
+const _overlayStack=[]; // {name, close}
+let _popGuard=false;
+function openOverlay(name, closeFn){
+  // if this exact overlay is already the top layer (e.g. re-render), don't stack again
+  const top=_overlayStack[_overlayStack.length-1];
+  if(top && top.name===name){ top.close=closeFn; return; }
+  _overlayStack.push({name, close:closeFn});
+  history.pushState({ov:name, depth:_overlayStack.length}, "");
+}
+function closeOverlay(){
+  // trigger a history back; the popstate handler does the real closing (one layer)
+  if(_overlayStack.length){ history.back(); }
+}
+function _closeTopLayer(){
+  const layer=_overlayStack.pop();
+  if(layer && typeof layer.close==="function"){ try{ layer.close(); }catch(e){} }
+}
+window.addEventListener("popstate", ()=>{
+  if(_popGuard) return;
+  // user went back one step: close exactly one overlay layer if any are open
+  if(_overlayStack.length){ _closeTopLayer(); }
+});
+
 function openLightbox(src){
   document.getElementById("lightboxImg").src=src;
   document.getElementById("lightbox").classList.add("on");
+  openOverlay("lightbox", ()=>{ document.getElementById("lightbox").classList.remove("on"); });
 }
 function exLine(sets){
   if(!sets.length) return "";
@@ -2459,7 +2489,10 @@ function openPhotoDetail(sid){
     </div>
   </div>`;
   ov.style.display=""; document.body.style.overflow="hidden";
-  document.getElementById("pdClose").onclick=()=>{ ov.style.display="none"; document.body.style.overflow=""; };
+  openOverlay("photodetail", ()=>{ ov.style.display="none"; document.body.style.overflow=""; });
+  document.getElementById("pdClose").onclick=()=>closeOverlay();
+  const pdImg=ov.querySelector(".pd-media img");
+  if(pdImg){ pdImg.style.cursor="zoom-in"; pdImg.onclick=()=>openLightbox(pdImg.src); }
   document.getElementById("pdLike").onclick=async()=>{ await toggleLike(sid, s.athlete); openPhotoDetail(sid); renderGlobalGallery(); };
   document.getElementById("pdCmtSend").onclick=async()=>{ const inp=document.getElementById("pdCmtInput"); if(inp.value.trim()){ await addComment(sid, s.athlete, inp.value); openPhotoDetail(sid); renderGlobalGallery(); } };
   document.getElementById("pdCmtInput").addEventListener("keydown",e=>{ if(e.key==="Enter") document.getElementById("pdCmtSend").click(); });
@@ -3039,7 +3072,7 @@ function openProfileViewer(athleteId){
   ov.innerHTML = `<div class="pv-card">
     <button class="pv-close" id="pvClose">${t("back")}</button>
     <div class="pv-top">
-      <div class="pv-photo" style="border-color:${a.color}">
+      <div class="pv-photo${profilePhoto(athleteId)?" clickable":""}" style="border-color:${a.color}" ${profilePhoto(athleteId)?`id="pvPhoto"`:""}>
         ${profilePhoto(athleteId)?`<img src="${profilePhoto(athleteId)}">`:`<div class="avatar" style="background:${a.color};width:100%;height:100%;font-size:30px">${avatarText(a)}</div>`}
       </div>
       <div class="pv-id">
@@ -3059,7 +3092,10 @@ function openProfileViewer(athleteId){
   </div>`;
   ov.style.display="";
   document.body.style.overflow="hidden";
-  document.getElementById("pvClose").onclick=()=>{ ov.style.display="none"; document.body.style.overflow=""; };
+  openOverlay("profile", ()=>{ ov.style.display="none"; document.body.style.overflow=""; });
+  document.getElementById("pvClose").onclick=()=>closeOverlay();
+  const pvPhoto=document.getElementById("pvPhoto");
+  if(pvPhoto) pvPhoto.onclick=()=>openLightbox(profilePhoto(athleteId));
   ov.querySelectorAll("[data-pvstar]").forEach(b=>b.onclick=async()=>{ await setProfileRating(athleteId,+b.dataset.pvstar); openProfileViewer(athleteId); });
   wireCards(ov);
   applyI18n();
@@ -3650,7 +3686,7 @@ function on(id, ev, fn){ const el=$(id); if(el) el[ev]=fn; }
   on("save","onclick",doSave);
   on("fPhoto","onchange",onPhotoPick);
   on("photoRemove","onclick",clearPhoto);
-  on("lightbox","onclick",()=>$("lightbox").classList.remove("on"));
+  on("lightbox","onclick",()=>closeOverlay());
   // login wiring (Supabase Auth)
   on("gateSubmit","onclick",submitGate);
   on("logout","onclick",logout);
