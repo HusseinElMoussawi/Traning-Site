@@ -1760,7 +1760,7 @@ function urlBase64ToUint8Array(base64String){
 }
 async function initServiceWorker(){
   if(!("serviceWorker" in navigator)) return;
-  try{ swReg = await navigator.serviceWorker.register("sw.js"); }catch(e){ swReg=null; }
+  try{ swReg = await navigator.serviceWorker.register("/sw.js", { scope: "/" }); }catch(e){ swReg=null; }
 }
 // is this device already subscribed?
 async function isPushEnabled(){
