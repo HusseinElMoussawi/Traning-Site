@@ -1813,10 +1813,33 @@ async function initServiceWorker(){
   try{ swReg = await navigator.serviceWorker.register("/sw.js", { scope: "/" }); }catch(e){ swReg=null; }
 }
 // is this device already subscribed?
+async function getSwReg(){
+  if(swReg) return swReg;
+  if(!("serviceWorker" in navigator)) return null;
+  try{ swReg = (await navigator.serviceWorker.getRegistration("/")) || null; }catch(e){}
+  if(!swReg){ await initServiceWorker(); }
+  return swReg;
+}
 async function isPushEnabled(){
-  if(!pushSupported() || !swReg) return false;
-  const sub = await swReg.pushManager.getSubscription();
+  if(!pushSupported()) return false;
+  if(typeof Notification!=="undefined" && Notification.permission!=="granted") return false;
+  const reg = await getSwReg(); if(!reg) return false;
+  const sub = await reg.pushManager.getSubscription();
   return !!sub;
+}
+// on each visit: if this phone is already subscribed, quietly re-save it in Supabase
+// (no popup, no click needed)
+async function syncPushSilently(){
+  try{
+    if(!me || !(await isPushEnabled())) return;
+    const sub = await swReg.pushManager.getSubscription(); if(!sub) return;
+    const j = sub.toJSON();
+    const { data:{ user:authUser } } = await sb.auth.getUser(); if(!authUser) return;
+    await sb.from("push_subscriptions").upsert({
+      user_id: authUser.id, owner_slot: me, endpoint: j.endpoint,
+      p256dh: j.keys.p256dh, auth: j.keys.auth, user_agent: navigator.userAgent
+    }, { onConflict:"endpoint" });
+  }catch(e){}
 }
 // ask permission + subscribe + store in Supabase
 async function enablePush(){
@@ -1824,7 +1847,7 @@ async function enablePush(){
     if(!("serviceWorker" in navigator)) return {ok:false, reason:"nosw-support"};
     if(!("PushManager" in window)) return {ok:false, reason:"nopush-support"};
     if(!VAPID_PUBLIC) return {ok:false, reason:"novapid"};
-    if(!swReg){ await initServiceWorker(); }
+    await getSwReg();
     if(!swReg){ swReg = await navigator.serviceWorker.ready.catch(()=>null); }
     if(!swReg){ return {ok:false, reason:"nosw"}; }
     if(Notification.permission==="denied"){ return {ok:false, reason:"blocked"}; }
@@ -2034,6 +2057,7 @@ async function afterLogin(){
   await loadProfiles();
   await reloadAll();
   enterApp();
+  syncPushSilently();
 }
 // "waiting for approval" screen
 function showPending(){
