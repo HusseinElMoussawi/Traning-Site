@@ -283,7 +283,7 @@ body.light input[type="date"]::-webkit-calendar-picker-indicator{filter:none}
 .photo-preview button:hover{background:var(--blood);border-color:var(--blood)}
 .sess-photo{margin-top:12px;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
 .sess-photo img{display:block;width:100%;max-height:420px;object-fit:cover;cursor:zoom-in}
-.lightbox{position:fixed;inset:0;z-index:120;background:rgba(6,6,8,.92);display:none;place-items:center;padding:24px;cursor:zoom-out}
+.lightbox{position:fixed;inset:0;z-index:300;background:rgba(6,6,8,.92);display:none;place-items:center;padding:24px;cursor:zoom-out}
 .lightbox.on{display:grid}
 .lightbox img{max-width:100%;max-height:100%;border-radius:8px}
 
@@ -374,9 +374,6 @@ body.light input[type="date"]::-webkit-calendar-picker-indicator{filter:none}
   .session-badge{display:none}          /* name+avatar hidden on small screens to save room */
   .logout{padding:6px 8px;font-size:10px}
   /* pin the panel to the viewport so it can't slide off the left edge */
-  .bell-wrap{position:static}
-  .bell-panel{position:fixed;top:64px;right:10px;left:auto;width:min(92vw,330px);max-height:70vh}
-  body.rtl .bell-panel{right:auto;left:10px}
 
   main{padding:16px 14px 90px}
   .hero{padding:20px 14px 4px}
@@ -611,6 +608,17 @@ body.rtl .bell-panel{right:auto;left:0}
 .bell-push-msg{font-size:11px;color:var(--smoke);line-height:1.4;padding:0 10px 8px}
 .bell-push-msg:empty{display:none}
 .bell-push .mini{white-space:nowrap}
+/* mobile: pin the panel inside the screen (placed after base rules so it wins) */
+@media(max-width:600px){
+  .who .bell-wrap{position:static}
+  .who .bell-panel{position:fixed;top:60px;right:8px;left:8px;width:auto;max-width:none;max-height:70vh}
+}
+@media(max-width:400px){
+  .brand .mark{font-size:16px;letter-spacing:.02em;white-space:nowrap}
+  .bar{padding:12px 10px;gap:8px}
+  .who{gap:4px}
+  .lang-select{max-width:70px}
+}
 
 /* ---------- Instagram-style gallery ---------- */
 .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:14px;border-radius:8px;overflow:hidden}
